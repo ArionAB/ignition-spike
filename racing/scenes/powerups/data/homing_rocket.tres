@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PowerupData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/powerups/powerup_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/powerups/HomingRocket.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"homing_rocket"
+display_name = "Teleghidata"
+color = Color(0.75, 0.3, 0.95, 1)
+scene = ExtResource("2")
+weight_front = 0.0
+weight_mid = 0.9
+weight_back = 2.4

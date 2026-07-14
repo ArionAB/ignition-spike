@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PowerupData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/powerups/powerup_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/powerups/OilSlick.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"oil_slick"
+display_name = "Ulei"
+color = Color(0.25, 0.22, 0.35, 1)
+scene = ExtResource("2")
+weight_front = 2.2
+weight_mid = 1.2
+weight_back = 0.3
