@@ -35,6 +35,11 @@ var _pool: Array[AudioStreamPlayer] = []
 var _next: int = 0
 
 func _ready() -> void:
+	# Bus-uri separate pentru efecte si motor: un "bus" e un canal de mixaj
+	# (ca in studiourile audio) — volumul lui controleaza tot ce canta pe el.
+	_create_bus(&"SFX")
+	_create_bus(&"Engine")
+	apply_volumes()
 	# WAV-ul de motor trebuie sa fie loop; setam programatic ca sa nu
 	# depindem de optiunile de import.
 	var engine_wav := ENGINE_LOOP as AudioStreamWAV
@@ -44,8 +49,22 @@ func _ready() -> void:
 		engine_wav.loop_end = engine_wav.data.size() / 2 # frames (16-bit mono)
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
+		player.bus = &"SFX"
 		add_child(player)
 		_pool.append(player)
+
+func _create_bus(bus_name: StringName) -> void:
+	var idx := AudioServer.bus_count
+	AudioServer.add_bus(idx)
+	AudioServer.set_bus_name(idx, bus_name)
+	AudioServer.set_bus_send(idx, &"Master")
+
+## Aplica volumele din setari pe bus-uri. Chemata si de panoul de setari.
+func apply_volumes() -> void:
+	AudioServer.set_bus_volume_db(
+		AudioServer.get_bus_index(&"SFX"), linear_to_db(GameState.sfx_volume))
+	AudioServer.set_bus_volume_db(
+		AudioServer.get_bus_index(&"Engine"), linear_to_db(GameState.engine_volume))
 
 func play_sfx(sfx_name: StringName, pitch: float = 1.0) -> void:
 	var stream: AudioStream = SFX.get(sfx_name)

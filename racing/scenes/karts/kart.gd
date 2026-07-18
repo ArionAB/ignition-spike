@@ -463,6 +463,7 @@ func _build_engine_audio() -> void:
 	# (camera e pe el), adversarii doar cand sunt aproape.
 	_engine_audio = AudioStreamPlayer2D.new()
 	_engine_audio.stream = AudioManager.ENGINE_LOOP
+	_engine_audio.bus = &"Engine"
 	_engine_audio.volume_db = -16.0
 	_engine_audio.max_distance = 1400.0
 	add_child(_engine_audio)

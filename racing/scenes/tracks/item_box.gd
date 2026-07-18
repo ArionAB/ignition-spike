@@ -47,6 +47,6 @@ func _on_body_entered(body: Node2D) -> void:
 	AudioManager.play_sfx(&"pickup")
 	_active = false
 	_visual.visible = false
-	get_tree().create_timer(RESPAWN_SECONDS).timeout.connect(func() -> void:
+	get_tree().create_timer(RESPAWN_SECONDS, false).timeout.connect(func() -> void:
 		_active = true
 		_visual.visible = true)

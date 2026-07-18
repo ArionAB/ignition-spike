@@ -20,6 +20,8 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# _unhandled_input = primim doar ce n-a "consumat" UI-ul (butoanele
 	# de meniu raman functionale deasupra noastra).
+	if not visible:
+		return # in pauza controalele sunt ascunse si inactive
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:

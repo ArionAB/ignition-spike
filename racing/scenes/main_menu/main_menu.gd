@@ -35,9 +35,22 @@ func _ready() -> void:
 	play.pressed.connect(GameState.start_race)
 	box.add_child(play)
 
+	var settings_btn := _make_button("SETARI")
+	box.add_child(settings_btn)
+
 	var quit := _make_button("IESIRE")
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	box.add_child(quit)
+
+	var settings := SettingsPanel.new()
+	settings.visible = false
+	add_child(settings)
+	settings_btn.pressed.connect(func() -> void:
+		box.visible = false
+		settings.visible = true)
+	settings.back_pressed.connect(func() -> void:
+		settings.visible = false
+		box.visible = true)
 
 func _make_button(text: String) -> Button:
 	var button := Button.new()

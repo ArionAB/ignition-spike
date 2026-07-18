@@ -7,7 +7,9 @@ func get_steer() -> float:
 	var steer := Input.get_axis("steer_left", "steer_right")
 	if absf(GameState.touch_steer) > 0.0:
 		steer = GameState.touch_steer
-	return clampf(steer, -1.0, 1.0)
+	# Sensibilitatea scaleaza raspunsul (sub 1.0 = virare mai blanda) —
+	# pe touch apasarea e mereu "totul sau nimic", asta o imblanzeste.
+	return clampf(steer * GameState.steer_sensitivity, -1.0, 1.0)
 
 func get_throttle() -> float:
 	# Auto-accelerate: kartul merge singur, jucatorul franeaza doar explicit.

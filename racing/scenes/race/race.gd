@@ -129,7 +129,8 @@ func _go() -> void:
 	state = State.RUNNING
 	hud.show_countdown("GO!")
 	AudioManager.play_sfx(&"go_beep")
-	get_tree().create_timer(0.7).timeout.connect(
+	# create_timer(x, false): timerul ingheata cand jocul e pe pauza.
+	get_tree().create_timer(0.7, false).timeout.connect(
 		func() -> void: hud.show_countdown(""))
 	for kart in karts:
 		kart.race_active = true
@@ -175,7 +176,7 @@ func _finish_kart(kart: Kart, st: Dictionary) -> void:
 	if kart == player:
 		state = State.FINISHED
 		hud.flash_message("FINISH!")
-		get_tree().create_timer(1.5).timeout.connect(_show_results)
+		get_tree().create_timer(1.5, false).timeout.connect(_show_results)
 
 func _update_positions() -> void:
 	var count := karts.size()

@@ -9,8 +9,8 @@ var _armed: bool = false
 func activate(kart: Kart) -> void:
 	shooter = kart
 	global_position = kart.global_position - Vector2.from_angle(kart.rotation) * 70.0
-	get_tree().create_timer(0.4).timeout.connect(func() -> void: _armed = true)
-	get_tree().create_timer(18.0).timeout.connect(queue_free)
+	get_tree().create_timer(0.4, false).timeout.connect(func() -> void: _armed = true)
+	get_tree().create_timer(18.0, false).timeout.connect(queue_free)
 
 func _ready() -> void:
 	collision_layer = 0

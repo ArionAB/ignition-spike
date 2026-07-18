@@ -5,10 +5,36 @@ extends Node
 
 const RACE_SCENE: String = "res://scenes/race/Race.tscn"
 const MENU_SCENE: String = "res://scenes/main_menu/MainMenu.tscn"
+## user:// = folderul de date al jocului per utilizator (pe Android/iOS e
+## sandbox-ul aplicatiei) — singurul loc unde putem scrie la runtime.
+const SETTINGS_PATH: String = "user://settings.cfg"
 
 # Config cursa (setat din meniu, citit de Race).
 var total_laps: int = 3
 var ai_count: int = 5
+
+# Setari utilizator (persistate in SETTINGS_PATH).
+var steer_sensitivity: float = 1.0 # scaleaza raspunsul la virare (0.6..1.4)
+var sfx_volume: float = 1.0
+var engine_volume: float = 1.0
+
+func _ready() -> void:
+	load_settings()
+
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) != OK:
+		return # prima rulare: raman valorile implicite
+	steer_sensitivity = float(cfg.get_value("input", "steer_sensitivity", 1.0))
+	sfx_volume = float(cfg.get_value("audio", "sfx_volume", 1.0))
+	engine_volume = float(cfg.get_value("audio", "engine_volume", 1.0))
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("input", "steer_sensitivity", steer_sensitivity)
+	cfg.set_value("audio", "sfx_volume", sfx_volume)
+	cfg.set_value("audio", "engine_volume", engine_volume)
+	cfg.save(SETTINGS_PATH)
 
 # Starea controalelor touch — scrisa de TouchControls, citita de PlayerController.
 # E aici (nu in HUD) ca sa nu legam kart-ul de UI prin referinte directe.
