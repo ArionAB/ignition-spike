@@ -91,11 +91,14 @@ var _shield_ring: Node2D
 var _skid_left: Line2D
 var _skid_right: Line2D
 var _prev_velocity: Vector2 = Vector2.ZERO
+var _engine_audio: AudioStreamPlayer2D
+var _last_drift_level: int = 0
 
 func _ready() -> void:
 	# FLOATING = fara gravitatie; modul potrivit pentru top-down.
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	_build_visual()
+	_build_engine_audio()
 
 func set_controller(new_controller: KartController) -> void:
 	controller = new_controller
@@ -327,12 +330,23 @@ func _tick_timers(delta: float) -> void:
 
 func _update_effects() -> void:
 	if is_drifting:
-		_drift_particles.color = DRIFT_COLORS[drift_level()]
+		var level := drift_level()
+		_drift_particles.color = DRIFT_COLORS[level]
 		_drift_particles.emitting = true
 		_append_skid_points()
+		# Ding la fiecare nivel atins — feedback-ul audio e cel care face
+		# posibil timing-ul CTR fara sa te uiti la bara din HUD.
+		if level > _last_drift_level:
+			AudioManager.play_sfx(&"drift_level", 1.0 + 0.2 * float(level - 1))
+		_last_drift_level = level
 	else:
 		_drift_particles.emitting = false
+		_last_drift_level = 0
 	_boost_particles.emitting = boost_time > 0.0
+	# Pitch de motor variabil: turatia "urca" cu viteza, plus un salt la boost.
+	var speed_frac := clampf(velocity.length() / max_speed, 0.0, 1.2)
+	_engine_audio.pitch_scale = lerpf(0.7, 1.9, speed_frac) \
+		+ (0.25 if boost_time > 0.0 else 0.0)
 
 ## Squash & stretch: deformare scurta care "vinde" impactul (juice).
 func _punch_scale(target: Vector2) -> void:
@@ -443,3 +457,13 @@ func _build_visual() -> void:
 	_shield_ring.add_child(ring)
 	_shield_ring.visible = false
 	add_child(_shield_ring)
+
+func _build_engine_audio() -> void:
+	# AudioStreamPlayer2D = sunet pozitional: kartul propriu se aude mereu
+	# (camera e pe el), adversarii doar cand sunt aproape.
+	_engine_audio = AudioStreamPlayer2D.new()
+	_engine_audio.stream = AudioManager.ENGINE_LOOP
+	_engine_audio.volume_db = -16.0
+	_engine_audio.max_distance = 1400.0
+	add_child(_engine_audio)
+	_engine_audio.play()

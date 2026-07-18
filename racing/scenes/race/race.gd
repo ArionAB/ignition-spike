@@ -33,6 +33,7 @@ var camera: RaceCamera
 var _progress: Array[Dictionary] = []
 var _finish_order: Array[Kart] = []
 var _countdown_left: float = 3.6
+var _last_beep: int = -1
 var _drift_hold: Dictionary = {} # Kart -> secunde de drift tinut la start
 var _rng := RandomNumberGenerator.new()
 
@@ -116,13 +117,18 @@ func _tick_countdown(delta: float) -> void:
 	if _countdown_left > 3.0:
 		return
 	if _countdown_left > 0.0:
-		hud.show_countdown(str(ceili(_countdown_left)))
+		var number := ceili(_countdown_left)
+		hud.show_countdown(str(number))
+		if number != _last_beep:
+			_last_beep = number
+			AudioManager.play_sfx(&"count_beep")
 		return
 	_go()
 
 func _go() -> void:
 	state = State.RUNNING
 	hud.show_countdown("GO!")
+	AudioManager.play_sfx(&"go_beep")
 	get_tree().create_timer(0.7).timeout.connect(
 		func() -> void: hud.show_countdown(""))
 	for kart in karts:
