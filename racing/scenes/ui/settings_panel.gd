@@ -39,6 +39,15 @@ func _ready() -> void:
 			AudioManager.apply_volumes()
 			GameState.save_settings())
 
+	var cam_toggle := CheckButton.new()
+	cam_toggle.text = "Camera se roteste cu kartul"
+	cam_toggle.button_pressed = GameState.camera_rotates
+	cam_toggle.add_theme_font_size_override("font_size", 22)
+	cam_toggle.toggled.connect(func(on: bool) -> void:
+		GameState.camera_rotates = on
+		GameState.save_settings())
+	box.add_child(cam_toggle)
+
 	var back := Button.new()
 	back.text = "INAPOI"
 	back.custom_minimum_size = Vector2(200, 60)

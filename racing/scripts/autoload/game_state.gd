@@ -17,6 +17,7 @@ var ai_count: int = 5
 var steer_sensitivity: float = 1.0 # scaleaza raspunsul la virare (0.6..1.4)
 var sfx_volume: float = 1.0
 var engine_volume: float = 1.0
+var camera_rotates: bool = false # camera se roteste cu kartul (stil chase)
 
 func _ready() -> void:
 	load_settings()
@@ -28,12 +29,14 @@ func load_settings() -> void:
 	steer_sensitivity = float(cfg.get_value("input", "steer_sensitivity", 1.0))
 	sfx_volume = float(cfg.get_value("audio", "sfx_volume", 1.0))
 	engine_volume = float(cfg.get_value("audio", "engine_volume", 1.0))
+	camera_rotates = bool(cfg.get_value("camera", "rotates", false))
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("input", "steer_sensitivity", steer_sensitivity)
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.set_value("audio", "engine_volume", engine_volume)
+	cfg.set_value("camera", "rotates", camera_rotates)
 	cfg.save(SETTINGS_PATH)
 
 # Starea controalelor touch — scrisa de TouchControls, citita de PlayerController.
